@@ -4,11 +4,13 @@ import './App.css'
 import PatientWindow from './components/PatientWindow'
 import DoctorWindow from './components/DoctorWindow'
 import PharmacistWindow from './components/PharmacistWindow'
+import MedicineWindow from './components/MedicineWindow'
 
 const sections = [
   { key: 'patients', label: 'Patients', icon: '🧑‍⚕️' },
   { key: 'doctors', label: 'Doctors', icon: '🩺' },
   { key: 'pharmacists', label: 'Pharmacists', icon: '💊' },
+  { key: 'medicine', label: 'Medicine Inventory', icon: '💉' },
 ]
 
 function App() {
@@ -82,6 +84,10 @@ function App() {
 
     if (activeView === 'pharmacists') {
       return <PharmacistWindow />
+    }
+
+    if (activeView === 'medicine') {
+      return <MedicineWindow />
     }
 
     return <PatientWindow />

@@ -21,7 +21,15 @@ function PharmacistWindow() {
   const [pharmacists, setPharmacists] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [form, setForm] = useState({ userId: '', licenseNumber: '', status: 'ACTIVE' })
+  const [form, setForm] = useState({
+    firstname: '',
+    lastname: '',
+    username: '',
+    email: '',
+    password: '',
+    licenseNumber: '',
+    status: 'ACTIVE',
+  })
   const [editingId, setEditingId] = useState(null)
   const [actionMessage, setActionMessage] = useState('')
 
@@ -45,7 +53,21 @@ function PharmacistWindow() {
 
     try {
       const payload = {
-        user: { id: Number(form.userId) },
+        user: editingId
+          ? {
+              firstname: form.firstname,
+              lastname: form.lastname,
+              email: form.email,
+              ...(form.password ? { password: form.password } : {}),
+            }
+          : {
+              firstname: form.firstname,
+              lastname: form.lastname,
+              username: form.username,
+              email: form.email,
+              ...(form.password ? { password: form.password } : {}),
+              role: 'PHARMACIST',
+            },
         licenseNumber: form.licenseNumber,
         status: form.status,
       }
@@ -58,7 +80,15 @@ function PharmacistWindow() {
         setActionMessage('Pharmacist created successfully.')
       }
 
-      setForm({ userId: '', licenseNumber: '', status: 'ACTIVE' })
+      setForm({
+        firstname: '',
+        lastname: '',
+        username: '',
+        email: '',
+        password: '',
+        licenseNumber: '',
+        status: 'ACTIVE',
+      })
       setEditingId(null)
       fetchPharmacists()
     } catch (err) {
@@ -69,7 +99,9 @@ function PharmacistWindow() {
   const handleEdit = (pharmacist) => {
     setEditingId(pharmacist.id)
     setForm({
-      userId: pharmacist.user?.id || '',
+      firstname: pharmacist.user?.firstname || '',
+      lastname: pharmacist.user?.lastname || '',
+      email: pharmacist.user?.email || '',
       licenseNumber: pharmacist.licenseNumber || '',
       status: pharmacist.status || 'ACTIVE',
     })
@@ -92,15 +124,18 @@ function PharmacistWindow() {
           <h3>Pharmacist Window</h3>
           <p>Track pharmacy records and fulfillment status.</p>
         </div>
-        <button type="button" className="secondary-button">Restock</button>
       </div>
 
       <form className="crud-form" onSubmit={handleSubmit}>
-        <input placeholder="User ID" value={form.userId} onChange={(event) => setForm({ ...form, userId: event.target.value })} required />
+        <input placeholder="First Name" value={form.firstname} onChange={(event) => setForm({ ...form, firstname: event.target.value })} required />
+        <input placeholder="Last Name" value={form.lastname} onChange={(event) => setForm({ ...form, lastname: event.target.value })} required />
+        <input placeholder="Username" value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} required={!editingId} />
+        <input type="email" placeholder="Email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
+        <input type="password" placeholder="Password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required={!editingId} />
         <input placeholder="License Number" value={form.licenseNumber} onChange={(event) => setForm({ ...form, licenseNumber: event.target.value })} required />
         <input placeholder="Status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required />
         <button type="submit" className="secondary-button">{editingId ? 'Update' : 'Create'}</button>
-        {editingId ? <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ userId: '', licenseNumber: '', status: 'ACTIVE' }) }}>Cancel</button> : null}
+        {editingId ? <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ firstname: '', lastname: '', username: '', email: '', password: '', licenseNumber: '', status: 'ACTIVE' }) }}>Cancel</button> : null}
       </form>
 
       {actionMessage ? <p className="table-state">{actionMessage}</p> : null}
@@ -113,18 +148,25 @@ function PharmacistWindow() {
             <thead>
               <tr>
                 <th>#</th>
-                <th>Name</th>
-                <th>License</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>License Number</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {pharmacists.map((pharmacist) => (
                 <tr key={pharmacist.id}>
                   <td>{pharmacist.id}</td>
-                  <td>{pharmacist.user?.firstname} {pharmacist.user?.lastname}</td>
-                  <td>{pharmacist.licenseNumber}</td>
-                  <td>{pharmacist.status}</td>
+                  <td>{pharmacist.user?.firstname || '-'}</td>
+                  <td>{pharmacist.user?.lastname || '-'}</td>
+                  <td>{pharmacist.user?.username || '-'}</td>
+                  <td>{pharmacist.user?.email || '-'}</td>
+                  <td>{pharmacist.licenseNumber || '-'}</td>
+                  <td>{pharmacist.status || '-'}</td>
                   <td>
                     <div className="action-cell">
                       <button type="button" className="secondary-button" onClick={() => handleEdit(pharmacist)}>Edit</button>
