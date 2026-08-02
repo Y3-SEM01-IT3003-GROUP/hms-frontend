@@ -1,121 +1,210 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import axios from 'axios'
 import './App.css'
+import PatientWindow from './components/PatientWindow'
+import DoctorWindow from './components/DoctorWindow'
+import PharmacistWindow from './components/PharmacistWindow'
+
+const sections = [
+  { key: 'patients', label: 'Patients', icon: '🧑‍⚕️' },
+  { key: 'doctors', label: 'Doctors', icon: '🩺' },
+  { key: 'pharmacists', label: 'Pharmacists', icon: '💊' },
+]
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [formData, setFormData] = useState({
+    username: '',
+    password: '',
+    remember: false,
+  })
+  const [status, setStatus] = useState(
+    'Enter your credentials to access the hospital portal.',
+  )
+  const [statusTone, setStatusTone] = useState('neutral')
+  const [isLoading, setIsLoading] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [activeView, setActiveView] = useState('patients')
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }))
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+
+    if (!formData.username || !formData.password) {
+      setStatusTone('error')
+      setStatus('Please enter both your username and password.')
+      return
+    }
+
+    try {
+      setIsLoading(true)
+      setStatusTone('neutral')
+      setStatus('Signing you in...')
+
+      const response = await axios.post('/api/v1/auth/authenticate', {
+        username: formData.username,
+        password: formData.password,
+      })
+
+      const accessToken = response.data.accessToken ?? response.data.access_token
+      const refreshToken = response.data.refreshToken ?? response.data.refresh_token
+      const storage = formData.remember ? localStorage : sessionStorage
+
+      storage.setItem('accessToken', accessToken)
+      storage.setItem('access_token', accessToken)
+      storage.setItem('refreshToken', refreshToken)
+      storage.setItem('refresh_token', refreshToken)
+
+      setIsAuthenticated(true)
+      setStatusTone('success')
+      setStatus(`Welcome back, ${formData.username}! You are signed in.`)
+    } catch (error) {
+      setStatusTone('error')
+      setStatus(
+        error.response?.data?.message ||
+          'Unable to sign in. Please check your credentials and try again.',
+      )
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const renderView = () => {
+    if (activeView === 'doctors') {
+      return <DoctorWindow />
+    }
+
+    if (activeView === 'pharmacists') {
+      return <PharmacistWindow />
+    }
+
+    return <PatientWindow />
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="auth-shell">
+        <section className="auth-card">
+          <div className="brand-panel">
+            <div className="brand-icon">+</div>
+            <p className="brand-eyebrow">Healthcare Portal</p>
+            <h1>Hospital Service System</h1>
+            <p>
+              Secure access for doctors, nurses, and administrative staff.
+            </p>
+            <ul>
+              <li>Real-time patient updates</li>
+              <li>Appointment coordination</li>
+              <li>Protected medical records</li>
+            </ul>
+          </div>
+
+          <div className="form-panel">
+            <div className="form-header">
+              <p className="form-label">Sign in</p>
+              <h2>Welcome back</h2>
+              <p>Access your dashboard with your hospital credentials.</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="login-form">
+              <label className="field">
+                <span>Username</span>
+                <input
+                  type="text"
+                  name="username"
+                  value={formData.username}
+                  onChange={handleChange}
+                  placeholder="doctor"
+                />
+              </label>
+
+              <label className="field">
+                <span>Password</span>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                />
+              </label>
+
+              <div className="form-row">
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    name="remember"
+                    checked={formData.remember}
+                    onChange={handleChange}
+                  />
+                  <span>Keep me signed in</span>
+                </label>
+                <a href="#">Forgot password?</a>
+              </div>
+
+              <button type="submit" disabled={isLoading}>
+                {isLoading ? 'Signing in...' : 'Sign in'}
+              </button>
+            </form>
+
+            <p className={`status-message ${statusTone}`}>{status}</p>
+          </div>
+        </section>
+      </div>
+    )
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className="dashboard-shell">
+      <aside className="sidebar">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <div className="sidebar-brand">HMS</div>
+          <p className="sidebar-title">Hospital System</p>
         </div>
+
+        <nav className="sidebar-nav">
+          {sections.map((section) => (
+            <button
+              key={section.key}
+              className={`nav-item ${activeView === section.key ? 'active' : ''}`}
+              onClick={() => setActiveView(section.key)}
+            >
+              <span>{section.icon}</span>
+              {section.label}
+            </button>
+          ))}
+        </nav>
+
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className="logout-button"
+          onClick={() => {
+            setIsAuthenticated(false)
+            setStatus('You have been signed out.')
+            setStatusTone('neutral')
+          }}
         >
-          Count is {count}
+          Sign out
         </button>
-      </section>
+      </aside>
 
-      <div className="ticks"></div>
+      <main className="dashboard-main">
+        <header className="dashboard-header">
+          <div>
+            <p className="eyebrow">Operations Center</p>
+            <h2>{sections.find((section) => section.key === activeView)?.label} Window</h2>
+          </div>
+          <div className="header-badge">Live</div>
+        </header>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {renderView()}
+      </main>
+    </div>
   )
 }
 
