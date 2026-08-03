@@ -330,11 +330,60 @@ tr:hover {
   margin-bottom: 14px;
 }
 
-.crud-form input {
+.crud-form h4 {
+  font-size: 0.95rem;
+  color: #334155;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 10px 0 8px 0 !important;
+}
+
+.crud-form input,
+.crud-form select {
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   padding: 10px 12px;
   min-width: 140px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+}
+
+.crud-form select:focus,
+.crud-form input:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.2);
+  border-color: #2563eb;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-badge.booked {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.unknown {
+  background: #f3f4f6;
+  color: #374151;
 }
 
 .action-cell {
