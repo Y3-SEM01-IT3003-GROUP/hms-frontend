@@ -5,12 +5,18 @@ import PatientWindow from './components/PatientWindow'
 import DoctorWindow from './components/DoctorWindow'
 import PharmacistWindow from './components/PharmacistWindow'
 import MedicineWindow from './components/MedicineWindow'
+import AppointmentsWindow from './components/AppointmentsWindow'
+import DepartmentRoomsWindow from './components/DepartmentRoomsWindow'
+import BillingWindow from './components/BillingWindow'
 
 const sections = [
   { key: 'patients', label: 'Patients', icon: '🧑‍⚕️' },
   { key: 'doctors', label: 'Doctors', icon: '🩺' },
   { key: 'pharmacists', label: 'Pharmacists', icon: '💊' },
   { key: 'medicine', label: 'Medicine Inventory', icon: '💉' },
+  { key: 'appointments', label: 'Appointments', icon: '📅' },
+  { key: 'rooms', label: 'Rooms in Departments', icon: '🛏️' },
+  { key: 'billing', label: 'Billing & Invoice', icon: '💳' },
 ]
 
 function App() {
@@ -84,10 +90,34 @@ function App() {
 
     if (activeView === 'pharmacists') {
       return <PharmacistWindow />
+    if (activeView === 'appointments') {
+      return <AppointmentsWindow />
+    }
+
+    if (activeView === 'rooms') {
+      return <DepartmentRoomsWindow />
+    }
+
+    if (activeView === 'billing') {
+      return <BillingWindow />
+    }
+
     }
 
     if (activeView === 'medicine') {
       return <MedicineWindow />
+    }
+
+    if (activeView === 'appointments') {
+      return <AppointmentsWindow />
+    }
+
+    if (activeView === 'rooms') {
+      return <DepartmentRoomsWindow />
+    }
+
+    if (activeView === 'billing') {
+      return <BillingWindow />
     }
 
     return <PatientWindow />
