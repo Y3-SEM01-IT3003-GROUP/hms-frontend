@@ -3,6 +3,20 @@ import axios from 'axios'
 
 const billingEndpointCandidates = ['/api/v1/billing', '/api/v1/bills', '/api/v1/transactions']
 
+const emptyForm = {
+  type: 'APPOINTMENT',
+  referenceId: '',
+  patientId: '',
+  description: '',
+  consultationFee: '',
+  pharmacyFee: '',
+  otherFee: '',
+  totalAmount: '',
+  status: 'PENDING',
+  createdAt: '',
+  paidAt: '',
+}
+
 const getAuthHeaders = () => {
   const token =
     localStorage.getItem('accessToken') ||
@@ -47,24 +61,31 @@ const toInputValue = (value) => {
   return date.toISOString().slice(0, 16)
 }
 
+const getStatusClass = (status) => {
+  const normalized = (status || '').toLowerCase()
+
+  if (normalized === 'paid' || normalized === 'completed') return 'paid'
+  if (normalized === 'pending') return 'pending'
+  if (normalized === 'cancelled' || normalized === 'canceled' || normalized === 'failed') {
+    return 'cancelled'
+  }
+
+  return 'unknown'
+}
+
+const sumFees = (consultationFee, pharmacyFee, otherFee) => {
+  const total =
+    (Number(consultationFee) || 0) + (Number(pharmacyFee) || 0) + (Number(otherFee) || 0)
+
+  return total > 0 ? String(total) : ''
+}
+
 function BillingWindow() {
   const [billingRecords, setBillingRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [apiBasePath, setApiBasePath] = useState('/api/v1/billing')
-  const [form, setForm] = useState({
-    type: 'APPOINTMENT',
-    referenceId: '',
-    patientId: '',
-    description: '',
-    consultationFee: '',
-    pharmacyFee: '',
-    otherFee: '',
-    totalAmount: '',
-    status: 'PENDING',
-    createdAt: '',
-    paidAt: '',
-  })
+  const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [actionMessage, setActionMessage] = useState('')
 
@@ -97,6 +118,14 @@ function BillingWindow() {
     loadBilling()
   }, [])
 
+  const updateFeeField = (field, value) => {
+    setForm((current) => {
+      const next = { ...current, [field]: value }
+      next.totalAmount = sumFees(next.consultationFee, next.pharmacyFee, next.otherFee)
+      return next
+    })
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
 
@@ -123,28 +152,17 @@ function BillingWindow() {
         setActionMessage('Billing record created successfully.')
       }
 
-      setForm({
-        type: 'APPOINTMENT',
-        referenceId: '',
-        patientId: '',
-        description: '',
-        consultationFee: '',
-        pharmacyFee: '',
-        otherFee: '',
-        totalAmount: '',
-        status: 'PENDING',
-        createdAt: '',
-        paidAt: '',
-      })
+      setForm(emptyForm)
       setEditingId(null)
       fetchBilling()
-    } catch (err) {
+    } catch {
       setActionMessage('Unable to save billing record.')
     }
   }
 
   const handleEdit = (invoice) => {
     setEditingId(invoice.id)
+    setActionMessage('')
     setForm({
       type: invoice.type || 'APPOINTMENT',
       referenceId: invoice.referenceId ?? '',
@@ -165,10 +183,37 @@ function BillingWindow() {
       await axios.delete(`${apiBasePath}/${billingId}`, getAuthHeaders())
       setActionMessage('Billing record deleted successfully.')
       fetchBilling()
-    } catch (err) {
+    } catch {
       setActionMessage('Unable to delete billing record.')
     }
   }
+
+  const resetForm = () => {
+    setEditingId(null)
+    setActionMessage('')
+    setForm(emptyForm)
+  }
+
+  const pendingCount = billingRecords.filter(
+    (invoice) => (invoice.status || '').toUpperCase() === 'PENDING',
+  ).length
+  const paidCount = billingRecords.filter((invoice) => {
+    const status = (invoice.status || '').toUpperCase()
+    return status === 'PAID' || status === 'COMPLETED'
+  }).length
+  const totalRevenue = billingRecords.reduce((sum, invoice) => {
+    const status = (invoice.status || '').toUpperCase()
+    if (status === 'PAID' || status === 'COMPLETED') {
+      return sum + (Number(invoice.totalAmount) || 0)
+    }
+    return sum
+  }, 0)
+  const outstandingAmount = billingRecords.reduce((sum, invoice) => {
+    if ((invoice.status || '').toUpperCase() === 'PENDING') {
+      return sum + (Number(invoice.totalAmount) || 0)
+    }
+    return sum
+  }, 0)
 
   return (
     <div className="panel-card">
@@ -177,15 +222,47 @@ function BillingWindow() {
           <h3>Billing & Invoice</h3>
           <p>Create, review, and manage invoices and payment status.</p>
         </div>
+        {editingId ? (
+          <span className="header-badge">Editing #{editingId}</span>
+        ) : (
+          <span className="header-badge">{billingRecords.length} invoices</span>
+        )}
       </div>
 
-      <form className="crud-form" onSubmit={handleSubmit}>
-        <input
-          placeholder="Type"
+      {!loading && !error ? (
+        <div className="billing-summary">
+          <div className="billing-stat">
+            <span>Outstanding</span>
+            <strong>{formatCurrency(outstandingAmount)}</strong>
+            <small>{pendingCount} pending</small>
+          </div>
+          <div className="billing-stat">
+            <span>Collected</span>
+            <strong>{formatCurrency(totalRevenue)}</strong>
+            <small>{paidCount} paid</small>
+          </div>
+          <div className="billing-stat">
+            <span>All invoices</span>
+            <strong>{billingRecords.length}</strong>
+            <small>total records</small>
+          </div>
+        </div>
+      ) : null}
+
+      <form className="crud-form billing-form" onSubmit={handleSubmit}>
+        <h4 className="form-section-title">Invoice details</h4>
+        <select
           value={form.type}
           onChange={(event) => setForm({ ...form, type: event.target.value })}
           required
-        />
+          aria-label="Invoice type"
+        >
+          <option value="APPOINTMENT">Appointment</option>
+          <option value="PHARMACY">Pharmacy</option>
+          <option value="LAB">Lab</option>
+          <option value="ADMISSION">Admission</option>
+          <option value="OTHER">Other</option>
+        </select>
         <input
           type="number"
           placeholder="Reference ID"
@@ -201,45 +278,62 @@ function BillingWindow() {
           required
         />
         <input
+          className="billing-description"
           placeholder="Description"
           value={form.description}
           onChange={(event) => setForm({ ...form, description: event.target.value })}
           required
         />
+
+        <h4 className="form-section-title">Fee breakdown</h4>
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Consultation Fee"
           value={form.consultationFee}
-          onChange={(event) => setForm({ ...form, consultationFee: event.target.value })}
+          onChange={(event) => updateFeeField('consultationFee', event.target.value)}
           required
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Pharmacy Fee"
           value={form.pharmacyFee}
-          onChange={(event) => setForm({ ...form, pharmacyFee: event.target.value })}
+          onChange={(event) => updateFeeField('pharmacyFee', event.target.value)}
           required
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Other Fee"
           value={form.otherFee}
-          onChange={(event) => setForm({ ...form, otherFee: event.target.value })}
+          onChange={(event) => updateFeeField('otherFee', event.target.value)}
           required
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Total Amount"
           value={form.totalAmount}
           onChange={(event) => setForm({ ...form, totalAmount: event.target.value })}
           required
         />
-        <input
-          placeholder="Status"
+
+        <h4 className="form-section-title">Payment status</h4>
+        <select
           value={form.status}
           onChange={(event) => setForm({ ...form, status: event.target.value })}
           required
-        />
+          aria-label="Payment status"
+        >
+          <option value="PENDING">Pending</option>
+          <option value="PAID">Paid</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
         <label className="field">
           <span>Created At</span>
           <input
@@ -256,48 +350,36 @@ function BillingWindow() {
             onChange={(event) => setForm({ ...form, paidAt: event.target.value })}
           />
         </label>
-        <button type="submit" className="secondary-button">
-          {editingId ? 'Update' : 'Create'}
-        </button>
-        {editingId ? (
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => {
-              setEditingId(null)
-              setForm({
-                type: 'APPOINTMENT',
-                referenceId: '',
-                patientId: '',
-                description: '',
-                consultationFee: '',
-                pharmacyFee: '',
-                otherFee: '',
-                totalAmount: '',
-                status: 'PENDING',
-                createdAt: '',
-                paidAt: '',
-              })
-            }}
-          >
-            Cancel
+
+        <div className="form-actions">
+          <button type="submit" className="secondary-button">
+            {editingId ? 'Update Invoice' : 'Create Invoice'}
           </button>
-        ) : null}
+          {editingId ? (
+            <button type="button" className="secondary-button" onClick={resetForm}>
+              Cancel
+            </button>
+          ) : null}
+        </div>
       </form>
 
       {actionMessage ? <p className="table-state">{actionMessage}</p> : null}
       {loading && <p className="table-state">Loading billing records...</p>}
       {error && <p className="table-state error">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && !error && billingRecords.length === 0 ? (
+        <p className="table-state">No billing records yet. Create an invoice to get started.</p>
+      ) : null}
+
+      {!loading && !error && billingRecords.length > 0 ? (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>#</th>
                 <th>Type</th>
-                <th>Reference ID</th>
-                <th>Patient ID</th>
+                <th>Reference</th>
+                <th>Patient</th>
                 <th>Description</th>
                 <th>Consultation</th>
                 <th>Pharmacy</th>
@@ -311,7 +393,7 @@ function BillingWindow() {
             </thead>
             <tbody>
               {billingRecords.map((invoice) => (
-                <tr key={invoice.id}>
+                <tr key={invoice.id} className={editingId === invoice.id ? 'row-editing' : undefined}>
                   <td>{invoice.id}</td>
                   <td>{invoice.type || '-'}</td>
                   <td>{invoice.referenceId ?? '-'}</td>
@@ -320,16 +402,28 @@ function BillingWindow() {
                   <td>{formatCurrency(invoice.consultationFee)}</td>
                   <td>{formatCurrency(invoice.pharmacyFee)}</td>
                   <td>{formatCurrency(invoice.otherFee)}</td>
-                  <td>{formatCurrency(invoice.totalAmount)}</td>
-                  <td>{invoice.status || '-'}</td>
+                  <td className="amount-cell">{formatCurrency(invoice.totalAmount)}</td>
+                  <td>
+                    <span className={`status-badge ${getStatusClass(invoice.status)}`}>
+                      {invoice.status || '-'}
+                    </span>
+                  </td>
                   <td>{formatDateValue(invoice.createdAt)}</td>
                   <td>{formatDateValue(invoice.paidAt)}</td>
                   <td>
                     <div className="action-cell">
-                      <button type="button" className="secondary-button" onClick={() => handleEdit(invoice)}>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleEdit(invoice)}
+                      >
                         Edit
                       </button>
-                      <button type="button" className="secondary-button" onClick={() => handleDelete(invoice.id)}>
+                      <button
+                        type="button"
+                        className="secondary-button danger-button"
+                        onClick={() => handleDelete(invoice.id)}
+                      >
                         Delete
                       </button>
                     </div>
@@ -339,7 +433,7 @@ function BillingWindow() {
             </tbody>
           </table>
         </div>
-      )}
+      ) : null}
     </div>
   )
 }

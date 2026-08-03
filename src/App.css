@@ -386,6 +386,82 @@ tr:hover {
   color: #374151;
 }
 
+.status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.billing-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.billing-stat {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+
+.billing-stat span {
+  color: #64748b;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.billing-stat strong {
+  color: #0f172a;
+  font-size: 1.15rem;
+}
+
+.billing-stat small {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.billing-form .form-section-title {
+  flex: 1 0 100%;
+  margin: 4px 0 0;
+}
+
+.billing-form .billing-description {
+  min-width: 220px;
+  flex: 1 1 220px;
+}
+
+.billing-form .form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.amount-cell {
+  font-weight: 700;
+  color: #0f766e;
+  white-space: nowrap;
+}
+
+.row-editing {
+  background: #ecfeff;
+}
+
+.danger-button {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .action-cell {
   display: flex;
   gap: 8px;
@@ -416,5 +492,9 @@ tr:hover {
 
   .sidebar {
     gap: 16px;
+  }
+
+  .billing-summary {
+    grid-template-columns: 1fr;
   }
 }
