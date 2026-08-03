@@ -90,6 +90,8 @@ function App() {
 
     if (activeView === 'pharmacists') {
       return <PharmacistWindow />
+    }
+
     if (activeView === 'appointments') {
       return <AppointmentsWindow />
     }
@@ -100,24 +102,10 @@ function App() {
 
     if (activeView === 'billing') {
       return <BillingWindow />
-    }
-
     }
 
     if (activeView === 'medicine') {
       return <MedicineWindow />
-    }
-
-    if (activeView === 'appointments') {
-      return <AppointmentsWindow />
-    }
-
-    if (activeView === 'rooms') {
-      return <DepartmentRoomsWindow />
-    }
-
-    if (activeView === 'billing') {
-      return <BillingWindow />
     }
 
     return <PatientWindow />
