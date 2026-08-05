@@ -386,6 +386,22 @@ tr:hover {
   color: #374151;
 }
 
+/* Doctor / Pharmacist statuses */
+.status-badge.active { background: #dcfce7; color: #166534 }
+.status-badge.on-leave { background: #fff7ed; color: #92400e }
+.status-badge.suspended { background: #fee2e2; color: #991b1b }
+.status-badge.terminated { background: #f3f4f6; color: #374151 }
+
+/* Patient statuses */
+.status-badge.hospitalize { background: #eef2ff; color: #3730a3 }
+.status-badge.discharged { background: #dcfce7; color: #16a34a }
+.status-badge.deceased { background: #fee2e2; color: #b91c1c }
+
+/* Room statuses */
+.status-badge.available { background: #dcfce7; color: #166534 }
+.status-badge.full { background: #fde68a; color: #92400e }
+.status-badge.decommissioned { background: #f3f4f6; color: #374151 }
+
 .action-cell {
   display: flex;
   gap: 8px;

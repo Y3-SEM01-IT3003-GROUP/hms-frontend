@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { DOCTOR_STATUSES, statusToClass, statusLabel } from '../constants/statuses'
 
 const getAuthHeaders = () => {
   const token =
@@ -102,7 +103,11 @@ function DoctorWindow({ onNavigate }) {
         <input placeholder="User ID" value={form.userId} onChange={(event) => setForm({ ...form, userId: event.target.value })} required />
         <input placeholder="License Number" value={form.licenseNumber} onChange={(event) => setForm({ ...form, licenseNumber: event.target.value })} required />
         <input placeholder="Specialization" value={form.specialization} onChange={(event) => setForm({ ...form, specialization: event.target.value })} required />
-        <input placeholder="Status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required />
+        <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required>
+          {DOCTOR_STATUSES.map((s) => (
+            <option key={s} value={s}>{statusLabel(s)}</option>
+          ))}
+        </select>
         <button type="submit" className="secondary-button">{editingId ? 'Update' : 'Create'}</button>
         {editingId ? <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ userId: '', licenseNumber: '', specialization: '', status: 'ACTIVE' }) }}>Cancel</button> : null}
       </form>
@@ -130,7 +135,7 @@ function DoctorWindow({ onNavigate }) {
                   <td>{doctor.user?.firstname} {doctor.user?.lastname}</td>
                   <td>{doctor.specialization}</td>
                   <td>{doctor.licenseNumber}</td>
-                  <td>{doctor.status}</td>
+                  <td>{doctor.status ? <span className={`status-badge ${statusToClass(doctor.status)}`}>{statusLabel(doctor.status)}</span> : '-'}</td>
                   <td>
                     <div className="action-cell">
                       <button type="button" className="secondary-button" onClick={() => handleEdit(doctor)}>Edit</button>

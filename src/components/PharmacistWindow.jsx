@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { PHARMACIST_STATUSES, statusToClass, statusLabel } from '../constants/statuses'
 
 const getAuthHeaders = () => {
   const token =
@@ -133,7 +134,11 @@ function PharmacistWindow() {
         <input type="email" placeholder="Email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
         <input type="password" placeholder="Password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required={!editingId} />
         <input placeholder="License Number" value={form.licenseNumber} onChange={(event) => setForm({ ...form, licenseNumber: event.target.value })} required />
-        <input placeholder="Status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required />
+        <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required>
+          {PHARMACIST_STATUSES.map((s) => (
+            <option key={s} value={s}>{statusLabel(s)}</option>
+          ))}
+        </select>
         <button type="submit" className="secondary-button">{editingId ? 'Update' : 'Create'}</button>
         {editingId ? <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ firstname: '', lastname: '', username: '', email: '', password: '', licenseNumber: '', status: 'ACTIVE' }) }}>Cancel</button> : null}
       </form>
@@ -166,7 +171,7 @@ function PharmacistWindow() {
                   <td>{pharmacist.user?.username || '-'}</td>
                   <td>{pharmacist.user?.email || '-'}</td>
                   <td>{pharmacist.licenseNumber || '-'}</td>
-                  <td>{pharmacist.status || '-'}</td>
+                  <td>{pharmacist.status ? <span className={`status-badge ${statusToClass(pharmacist.status)}`}>{statusLabel(pharmacist.status)}</span> : '-'}</td>
                   <td>
                     <div className="action-cell">
                       <button type="button" className="secondary-button" onClick={() => handleEdit(pharmacist)}>Edit</button>
