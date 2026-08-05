@@ -17,7 +17,7 @@ const getAuthHeaders = () => {
     : {}
 }
 
-function DoctorWindow() {
+function DoctorWindow({ onNavigate }) {
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -95,6 +95,7 @@ function DoctorWindow() {
           <p>Review doctor schedules and patient loads.</p>
         </div>
         <button type="button" className="secondary-button">Assign Shift</button>
+        <button type="button" className="secondary-button" onClick={() => onNavigate && onNavigate('prescriptions')}>Prescriptions</button>
       </div>
 
       <form className="crud-form" onSubmit={handleSubmit}>

@@ -3,21 +3,23 @@ import axios from 'axios'
 import './App.css'
 import PatientWindow from './components/PatientWindow'
 import DoctorWindow from './components/DoctorWindow'
+import PrescriptionWindow from './components/PrescriptionWindow'
 import PharmacistWindow from './components/PharmacistWindow'
 import MedicineWindow from './components/MedicineWindow'
 import AppointmentsWindow from './components/AppointmentsWindow'
 import DepartmentRoomsWindow from './components/DepartmentRoomsWindow'
 import BillingWindow from './components/BillingWindow'
 
-const sections = [
-  { key: 'patients', label: 'Patients', icon: '🧑‍⚕️' },
-  { key: 'doctors', label: 'Doctors', icon: '🩺' },
-  { key: 'pharmacists', label: 'Pharmacists', icon: '💊' },
-  { key: 'medicine', label: 'Medicine Inventory', icon: '💉' },
-  { key: 'appointments', label: 'Appointments', icon: '📅' },
-  { key: 'rooms', label: 'Rooms in Departments', icon: '🛏️' },
-  { key: 'billing', label: 'Billing & Invoice', icon: '💳' },
-]
+  const sections = [
+    { key: 'patients', label: 'Patients', icon: '🧑‍⚕️' },
+    { key: 'doctors', label: 'Doctors', icon: '🩺' },
+    { key: 'prescriptions', label: 'Prescriptions', icon: '📝' },
+    { key: 'pharmacists', label: 'Pharmacists', icon: '💊' },
+    { key: 'medicine', label: 'Medicine Inventory', icon: '💉' },
+    { key: 'appointments', label: 'Appointments', icon: '📅' },
+    { key: 'rooms', label: 'Rooms in Departments', icon: '🛏️' },
+    { key: 'billing', label: 'Billing & Invoice', icon: '💳' },
+  ]
 
 function App() {
   const [formData, setFormData] = useState({
@@ -85,7 +87,11 @@ function App() {
 
   const renderView = () => {
     if (activeView === 'doctors') {
-      return <DoctorWindow />
+      return <DoctorWindow onNavigate={setActiveView} />
+    }
+
+    if (activeView === 'prescriptions') {
+      return <PrescriptionWindow />
     }
 
     if (activeView === 'pharmacists') {
