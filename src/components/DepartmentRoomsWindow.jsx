@@ -25,7 +25,7 @@ function DepartmentRoomsWindow() {
   const [form, setForm] = useState({
     roomId: '',
     roomNumber: '',
-    departmentName: '',
+    department: '',
     capacity: '',
     status: 'AVAILABLE',
   })
@@ -54,8 +54,9 @@ function DepartmentRoomsWindow() {
       const payload = {
         ...(form.roomId ? { roomId: form.roomId } : {}),
         roomNumber: form.roomNumber,
-        departmentName: form.departmentName,
+        department: form.department,
         capacity: Number(form.capacity),
+        availableBeds: Number(form.capacity),
         status: form.status,
       }
 
@@ -70,7 +71,7 @@ function DepartmentRoomsWindow() {
       setForm({
         roomId: '',
         roomNumber: '',
-        departmentName: '',
+        department: '',
         capacity: '',
         status: 'AVAILABLE',
       })
@@ -82,11 +83,11 @@ function DepartmentRoomsWindow() {
   }
 
   const handleEdit = (room) => {
-    setEditingId(room.id)
+    setEditingId(room.roomId)
     setForm({
       roomId: room.roomId || '',
       roomNumber: room.roomNumber || '',
-      departmentName: room.departmentName || '',
+      department: room.department || '',
       capacity: room.capacity ?? '',
       status: room.status || 'AVAILABLE',
     })
@@ -115,6 +116,7 @@ function DepartmentRoomsWindow() {
         <input
           placeholder="Room ID"
           value={form.roomId}
+          readOnly={Boolean(editingId)}
           onChange={(event) => setForm({ ...form, roomId: event.target.value })}
         />
         <input
@@ -125,8 +127,8 @@ function DepartmentRoomsWindow() {
         />
         <input
           placeholder="Department"
-          value={form.departmentName}
-          onChange={(event) => setForm({ ...form, departmentName: event.target.value })}
+          value={form.department}
+          onChange={(event) => setForm({ ...form, department: event.target.value })}
           required
         />
         <input
@@ -153,7 +155,7 @@ function DepartmentRoomsWindow() {
               setForm({
                 roomId: '',
                 roomNumber: '',
-                departmentName: '',
+                department: '',
                 capacity: '',
                 status: 'AVAILABLE',
               })
@@ -188,7 +190,7 @@ function DepartmentRoomsWindow() {
                   <td>{room.id}</td>
                   <td>{room.roomId || '-'}</td>
                   <td>{room.roomNumber || '-'}</td>
-                  <td>{room.departmentName || '-'}</td>
+                  <td>{room.department || '-'}</td>
                   <td>{room.capacity ?? '-'}</td>
                   <td>{room.status ? <span className={`status-badge ${statusToClass(room.status)}`}>{statusLabel(room.status)}</span> : '-'}</td>
                   <td>
@@ -196,7 +198,7 @@ function DepartmentRoomsWindow() {
                       <button type="button" className="secondary-button" onClick={() => handleEdit(room)}>
                         Edit
                       </button>
-                      <button type="button" className="secondary-button" onClick={() => handleDelete(room.id)}>
+                      <button type="button" className="secondary-button" onClick={() => handleDelete(room.roomId)}>
                         Delete
                       </button>
                     </div>
