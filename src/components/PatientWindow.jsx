@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { PATIENT_STATUSES, statusToClass, statusLabel } from '../constants/statuses'
 
 const getAuthHeaders = () => {
   const token =
@@ -92,12 +93,11 @@ function PatientWindow() {
           onChange={(event) => setForm({ ...form, userId: event.target.value })}
           required
         />
-        <input
-          placeholder="Status"
-          value={form.status}
-          onChange={(event) => setForm({ ...form, status: event.target.value })}
-          required
-        />
+        <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required>
+          {PATIENT_STATUSES.map((s) => (
+            <option key={s} value={s}>{statusLabel(s)}</option>
+          ))}
+        </select>
         <button type="submit" className="secondary-button">{editingId ? 'Update' : 'Create'}</button>
         {editingId ? <button type="button" className="secondary-button" onClick={() => { setEditingId(null); setForm({ id: '', userId: '', status: 'ACTIVE' }) }}>Cancel</button> : null}
       </form>
@@ -123,7 +123,7 @@ function PatientWindow() {
                   <td>{patient.id}</td>
                   <td>{patient.user?.firstname} {patient.user?.lastname}</td>
                   <td>{patient.user?.username}</td>
-                  <td>{patient.status}</td>
+                  <td>{patient.status ? <span className={`status-badge ${statusToClass(patient.status)}`}>{statusLabel(patient.status)}</span> : '-'}</td>
                   <td>
                     <div className="action-cell">
                       <button type="button" className="secondary-button" onClick={() => handleEdit(patient)}>Edit</button>

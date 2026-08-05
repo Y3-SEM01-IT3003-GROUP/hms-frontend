@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { ROOM_STATUSES, statusToClass, statusLabel } from '../constants/statuses'
 
 const getAuthHeaders = () => {
   const token =
@@ -135,12 +136,11 @@ function DepartmentRoomsWindow() {
           onChange={(event) => setForm({ ...form, capacity: event.target.value })}
           required
         />
-        <input
-          placeholder="Status"
-          value={form.status}
-          onChange={(event) => setForm({ ...form, status: event.target.value })}
-          required
-        />
+        <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} required>
+          {ROOM_STATUSES.map((s) => (
+            <option key={s} value={s}>{statusLabel(s)}</option>
+          ))}
+        </select>
         <button type="submit" className="secondary-button">
           {editingId ? 'Update' : 'Create'}
         </button>
@@ -190,7 +190,7 @@ function DepartmentRoomsWindow() {
                   <td>{room.roomNumber || '-'}</td>
                   <td>{room.departmentName || '-'}</td>
                   <td>{room.capacity ?? '-'}</td>
-                  <td>{room.status || '-'}</td>
+                  <td>{room.status ? <span className={`status-badge ${statusToClass(room.status)}`}>{statusLabel(room.status)}</span> : '-'}</td>
                   <td>
                     <div className="action-cell">
                       <button type="button" className="secondary-button" onClick={() => handleEdit(room)}>
