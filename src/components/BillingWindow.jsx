@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { statusToClass, statusLabel } from '../constants/statuses'
 
-const billingEndpointCandidates = ['/api/v1/billing', '/api/v1/bills', '/api/v1/transactions']
+const BILL_TYPES = ['APPOINTMENT', 'PHARMACY']
+const BILL_STATUSES = ['PENDING', 'PAID'] // VOIDED is set via Delete only
+const billingEndpointCandidates = ['/api/v1/bills', '/api/v1/billing', '/api/v1/transactions']
 
 const getAuthHeaders = () => {
   const token =
@@ -180,18 +183,26 @@ function BillingWindow() {
       </div>
 
       <form className="crud-form" onSubmit={handleSubmit}>
-        <input
-          placeholder="Type"
+        <select
           value={form.type}
           onChange={(event) => setForm({ ...form, type: event.target.value })}
           required
-        />
+          disabled={!!editingId}
+          title={editingId ? 'Bill type cannot be changed after create' : 'Bill type'}
+        >
+          {BILL_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {statusLabel(type)}
+            </option>
+          ))}
+        </select>
         <input
           type="number"
           placeholder="Reference ID"
           value={form.referenceId}
           onChange={(event) => setForm({ ...form, referenceId: event.target.value })}
           required
+          disabled={!!editingId}
         />
         <input
           type="number"
@@ -199,65 +210,74 @@ function BillingWindow() {
           value={form.patientId}
           onChange={(event) => setForm({ ...form, patientId: event.target.value })}
           required
+          disabled={!!editingId}
         />
         <input
           placeholder="Description"
           value={form.description}
           onChange={(event) => setForm({ ...form, description: event.target.value })}
           required
+          disabled={!!editingId}
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Consultation Fee"
           value={form.consultationFee}
           onChange={(event) => setForm({ ...form, consultationFee: event.target.value })}
           required
+          disabled={!!editingId}
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Pharmacy Fee"
           value={form.pharmacyFee}
           onChange={(event) => setForm({ ...form, pharmacyFee: event.target.value })}
           required
+          disabled={!!editingId}
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Other Fee"
           value={form.otherFee}
           onChange={(event) => setForm({ ...form, otherFee: event.target.value })}
           required
+          disabled={!!editingId}
         />
         <input
           type="number"
+          min="0"
+          step="0.01"
           placeholder="Total Amount"
           value={form.totalAmount}
           onChange={(event) => setForm({ ...form, totalAmount: event.target.value })}
           required
+          disabled={!!editingId}
         />
-        <input
-          placeholder="Status"
-          value={form.status}
-          onChange={(event) => setForm({ ...form, status: event.target.value })}
-          required
-        />
-        <label className="field">
-          <span>Created At</span>
-          <input
-            type="datetime-local"
-            value={form.createdAt}
-            onChange={(event) => setForm({ ...form, createdAt: event.target.value })}
-          />
-        </label>
-        <label className="field">
-          <span>Paid At</span>
-          <input
-            type="datetime-local"
-            value={form.paidAt}
-            onChange={(event) => setForm({ ...form, paidAt: event.target.value })}
-          />
-        </label>
+        {editingId ? (
+          <select
+            value={form.status}
+            onChange={(event) => setForm({ ...form, status: event.target.value })}
+            required
+          >
+            {BILL_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {statusLabel(status)}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <select value="PENDING" disabled title="New bills always start as Pending">
+            <option value="PENDING">{statusLabel('PENDING')}</option>
+          </select>
+        )}
         <button type="submit" className="secondary-button">
-          {editingId ? 'Update' : 'Create'}
+          {editingId ? 'Update Status' : 'Create'}
         </button>
         {editingId ? (
           <button
@@ -313,7 +333,15 @@ function BillingWindow() {
               {billingRecords.map((invoice) => (
                 <tr key={invoice.id}>
                   <td>{invoice.id}</td>
-                  <td>{invoice.type || '-'}</td>
+                  <td>
+                    {invoice.type ? (
+                      <span className={`status-badge ${statusToClass(invoice.type)}`}>
+                        {statusLabel(invoice.type)}
+                      </span>
+                    ) : (
+                      '-'
+                    )}
+                  </td>
                   <td>{invoice.referenceId ?? '-'}</td>
                   <td>{invoice.patientId ?? '-'}</td>
                   <td>{invoice.description || '-'}</td>
@@ -321,7 +349,15 @@ function BillingWindow() {
                   <td>{formatCurrency(invoice.pharmacyFee)}</td>
                   <td>{formatCurrency(invoice.otherFee)}</td>
                   <td>{formatCurrency(invoice.totalAmount)}</td>
-                  <td>{invoice.status || '-'}</td>
+                  <td>
+                    {invoice.status ? (
+                      <span className={`status-badge ${statusToClass(invoice.status)}`}>
+                        {statusLabel(invoice.status)}
+                      </span>
+                    ) : (
+                      '-'
+                    )}
+                  </td>
                   <td>{formatDateValue(invoice.createdAt)}</td>
                   <td>{formatDateValue(invoice.paidAt)}</td>
                   <td>

@@ -330,13 +330,22 @@ tr:hover {
   margin-bottom: 14px;
 }
 
-.crud-form h4 {
+.crud-form h4,
+.crud-form .form-note {
+  flex: 1 0 100%;
   font-size: 0.95rem;
   color: #334155;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 10px 0 8px 0 !important;
+}
+
+.crud-form .form-note {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  margin: 0 0 4px 0 !important;
 }
 
 .crud-form input,
@@ -401,6 +410,12 @@ tr:hover {
 .status-badge.available { background: #dcfce7; color: #166534 }
 .status-badge.full { background: #fde68a; color: #92400e }
 .status-badge.decommissioned { background: #f3f4f6; color: #374151 }
+
+.status-badge.appointment { background: #e0e7ff; color: #3730a3 }
+.status-badge.pharmacy { background: #fce7f3; color: #9d174d }
+.status-badge.pending { background: #fef3c7; color: #92400e }
+.status-badge.paid { background: #dcfce7; color: #166534 }
+.status-badge.voided { background: #f3f4f6; color: #374151 }
 
 .action-cell {
   display: flex;
